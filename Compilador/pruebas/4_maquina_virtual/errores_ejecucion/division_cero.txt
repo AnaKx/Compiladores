@@ -1,0 +1,8 @@
+program divcero;
+var a, b : int;
+main {
+    a = 1;
+    b = 0;
+    print(a / b);
+}
+end

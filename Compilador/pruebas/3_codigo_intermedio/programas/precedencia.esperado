@@ -34,6 +34,7 @@ Programa: precedencia
   19: (>, 5009, 5010, 7000)
   20: (print, _, _, 7000)
   21: (print, _, _, 10000)
-  22: (read, _, _, 2000)
-  23: (END, _, _, _)
+  22: (println, _, _, _)
+  23: (read, _, _, 2000)
+  24: (END, _, _, _)
 Programa aceptado.

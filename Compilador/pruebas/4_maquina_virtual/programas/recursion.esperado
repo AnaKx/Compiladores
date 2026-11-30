@@ -1,0 +1,11 @@
+n = 0 factorial: 1 fibonacci: 0
+n = 1 factorial: 1 fibonacci: 1
+n = 2 factorial: 2 fibonacci: 1
+n = 3 factorial: 6 fibonacci: 2
+n = 4 factorial: 24 fibonacci: 3
+n = 5 factorial: 120 fibonacci: 5
+n = 6 factorial: 720 fibonacci: 8
+n = 7 factorial: 5040 fibonacci: 13
+n = 8 factorial: 40320 fibonacci: 21
+n = 9 factorial: 362880 fibonacci: 34
+n = 10 factorial: 3628800 fibonacci: 55

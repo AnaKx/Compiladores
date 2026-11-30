@@ -1,0 +1,13 @@
+program sinreturn;
+var r : int;
+int positivo(n : int) [
+    {
+        if (n > 0) {
+            return 1;
+        };
+    }
+];
+main {
+    r = positivo(0);
+}
+end

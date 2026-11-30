@@ -1,0 +1,7 @@
+program invalida;
+var n : int;
+main {
+    read(n);
+    print(n);
+}
+end

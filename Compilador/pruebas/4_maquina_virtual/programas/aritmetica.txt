@@ -1,0 +1,16 @@
+program aritmetica;
+var a, b : int;
+var f, g : float;
+
+main {
+    a = 7;
+    b = 2;
+    f = 7;
+    g = 2.5;
+    print("int:", a + b, a - b, a * b, a / b);
+    print("float:", f / b, a / 2.0, g * 2, -g, -a);
+    print("precedencia:", a + b * 3, (a + b) * 3, a - b - 1, 100 / 10 / 5);
+    print("relacionales:", a > b, a < b, g > b, 2 < g);
+    print("negativos:", -5 + 3, -2.5 * -2);
+}
+end

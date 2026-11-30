@@ -1,0 +1,4 @@
+suma(doble(x), suma(x, 1)) = 10
+muestra 3 1.5 15.0
+muestra 30 2.75 27.5
+x global sigue en 3 y llamadas a int: 5

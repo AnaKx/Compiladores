@@ -1,0 +1,17 @@
+program entrada;
+var n, i, total : int;
+var dato, suma : float;
+
+main {
+    read(n);
+    i = 0;
+    total = 0;
+    suma = 0.0;
+    while (i < n) do {
+        read(dato);
+        suma = suma + dato;
+        i = i + 1;
+    };
+    print("leidos:", n, "suma:", suma, "promedio:", suma / n);
+}
+end

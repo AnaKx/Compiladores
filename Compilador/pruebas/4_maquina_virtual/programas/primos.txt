@@ -1,0 +1,42 @@
+program primos;
+var n, contador : int;
+
+int residuo(a : int, b : int) [
+    {
+        return a - (a / b) * b;
+    }
+];
+
+int esPrimo(k : int) [
+    var d, primo : int;
+    {
+        if (k < 2) {
+            return 0;
+        };
+        primo = 1;
+        d = 2;
+        while (d * d < k + 1) do {
+            if (residuo(k, d) < 1) {
+                primo = 0;
+            };
+            d = d + 1;
+        };
+        return primo;
+    }
+];
+
+main {
+    n = 1;
+    contador = 0;
+    while (n < 30) do {
+        if (esPrimo(n) > 0) {
+            print(n);
+            contador = contador + 1;
+        } else {
+            [ ]
+        };
+        n = n + 1;
+    };
+    print("primos menores que 30:", contador);
+}
+end

@@ -1,0 +1,6 @@
+program sinentrada;
+var x : float;
+main {
+    read(x);
+}
+end

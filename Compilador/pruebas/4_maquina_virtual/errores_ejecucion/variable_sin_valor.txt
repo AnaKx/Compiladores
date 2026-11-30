@@ -1,0 +1,13 @@
+program sinvalor;
+var a : int;
+void f(p : int) [
+    var local : int;
+    {
+        print(p + local);
+    }
+];
+main {
+    a = 1;
+    f(a);
+}
+end

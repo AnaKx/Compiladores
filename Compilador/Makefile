@@ -4,7 +4,7 @@
 #
 # Qué hace:
 #   Da las instrucciones para `make`: correr ANTLR sobre la gramática, compilar
-#   ./compilador y los dos programas de prueba, y correr las pruebas.
+#   ./compilador y los tres programas de prueba, y correr las pruebas.
 #
 # Papel en el proceso:
 #   Es lo primero que se usa: convierte todos los archivos en programas.
@@ -15,10 +15,11 @@
 LEXSIN := 1_lexico_sintaxis
 SEM := 2_semantica
 COD := 3_codigo_intermedio
+VM := 4_maquina_virtual
 EST := estructuras
 
 # Con -I de cada carpeta, los #include "archivo.hpp" funcionan sin escribir la carpeta
-INCLUDES := -I$(SEM) -I$(COD) -I$(EST)
+INCLUDES := -I$(SEM) -I$(COD) -I$(VM) -I$(EST)
 
 BREW := $(shell brew --prefix)
 CXX := clang++
@@ -32,8 +33,9 @@ FUENTES := main.cpp $(GENERADOS)
 ESTRUCTURAS := $(EST)/stack.hpp $(EST)/queue.hpp $(EST)/hash.hpp
 SEMANTICO := $(SEM)/cubo_semantico.hpp $(SEM)/tablas.hpp $(SEM)/semantica.hpp
 CODIGO := $(COD)/memoria.hpp $(COD)/cuadruplos.hpp $(COD)/generador.hpp
+MAQUINA := $(VM)/programa_objeto.hpp $(VM)/memoria_ejecucion.hpp $(VM)/maquina_virtual.hpp
 
-compilador: $(FUENTES) $(SEMANTICO) $(CODIGO) $(ESTRUCTURAS)
+compilador: $(FUENTES) $(SEMANTICO) $(CODIGO) $(MAQUINA) $(ESTRUCTURAS)
 	$(CXX) $(CXXFLAGS) $(FUENTES) -o $@ $(LDFLAGS)
 
 # ANTLR lee la gramatica y genera el codigo C++ del scanner, del parser y del listener
@@ -43,11 +45,13 @@ $(GENERADOS): $(LEXSIN)/BabyDuck.g4
 # Las pruebas unitarias se compilan junto a su código, en la carpeta de su fase
 TEST_TABLAS := pruebas/$(SEM)/test_tablas
 TEST_CUADRUPLOS := pruebas/$(COD)/test_cuadruplos
+TEST_MAQUINA := pruebas/$(VM)/test_maquina
 
-test: compilador $(TEST_TABLAS) $(TEST_CUADRUPLOS)
+test: compilador $(TEST_TABLAS) $(TEST_CUADRUPLOS) $(TEST_MAQUINA)
 	./pruebas/correr_pruebas.sh
 	./$(TEST_TABLAS)
 	./$(TEST_CUADRUPLOS)
+	./$(TEST_MAQUINA)
 
 # Despliegue la fila de cuadruplos de los programas de prueba
 cuadruplos: compilador
@@ -63,7 +67,12 @@ test_cuadruplos: $(TEST_CUADRUPLOS)
 $(TEST_CUADRUPLOS): $(TEST_CUADRUPLOS).cpp $(COD)/cuadruplos.hpp $(COD)/memoria.hpp $(SEM)/cubo_semantico.hpp $(ESTRUCTURAS)
 	$(CXX) -std=c++17 -Wall $(INCLUDES) $@.cpp -o $@
 
-clean:
-	rm -rf generated compilador $(TEST_TABLAS) $(TEST_CUADRUPLOS)
+# Pruebas de la memoria de ejecucion y la maquina virtual (sin ANTLR)
+test_maquina: $(TEST_MAQUINA)
+$(TEST_MAQUINA): $(TEST_MAQUINA).cpp $(MAQUINA) $(CODIGO) $(SEMANTICO) $(ESTRUCTURAS)
+	$(CXX) -std=c++17 -Wall $(INCLUDES) $@.cpp -o $@
 
-.PHONY: test clean cuadruplos test_tablas test_cuadruplos
+clean:
+	rm -rf generated compilador $(TEST_TABLAS) $(TEST_CUADRUPLOS) $(TEST_MAQUINA)
+
+.PHONY: test clean cuadruplos test_tablas test_cuadruplos test_maquina

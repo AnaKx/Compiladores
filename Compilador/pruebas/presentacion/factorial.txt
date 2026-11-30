@@ -1,0 +1,33 @@
+program factorial;
+var n, i, acumulado : int;
+
+int factorialRecursivo(k : int) [
+    {
+        if (k < 2) {
+            return 1;
+        };
+        return k * factorialRecursivo(k - 1);
+    }
+];
+
+int factorialIterativo(k : int) [
+    var j, resultado : int;
+    {
+        resultado = 1;
+        j = 2;
+        while (j < k + 1) do {
+            resultado = resultado * j;
+            j = j + 1;
+        };
+        return resultado;
+    }
+];
+
+main {
+    n = 0;
+    while (n < 11) do {
+        print(n, "! =", factorialRecursivo(n), "(recursivo)", factorialIterativo(n), "(iterativo)");
+        n = n + 1;
+    };
+}
+end

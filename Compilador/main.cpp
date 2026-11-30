@@ -2,21 +2,23 @@
 // main.cpp
 // Punto de entrada: dirige todas las fases
 //
-//   texto ─► SCANNER ─► tokens ─► PARSER ─► árbol ─► SEMÁNTICA ─► CUÁDRUPLOS
+//   texto ─► SCANNER ─► tokens ─► PARSER ─► árbol ─► SEMÁNTICA ─► CUÁDRUPLOS ─► MÁQUINA VIRTUAL
 //
 // Qué hace:
 //   Lee las opciones y el archivo fuente y corre las fases en orden:
 //   1) scanner (BabyDuckLexer), 2) parser (BabyDuckParser), y si no hubo errores
-//   3-4) recorre el árbol con GeneradorCuadruplos (semántica + cuádruplos).
+//   3-4) recorre el árbol con GeneradorCuadruplos (semántica + cuádruplos),
+//   arma el programa objeto y, con --ejecutar, 5) lo corre en la MaquinaVirtual.
 //   Junta los errores de todas las fases.
 //
 // Papel en el proceso:
 //   Recibe: la ruta de un programa BabyDuck y opciones de impresión.
 //   Entrega: "Programa aceptado" (regresa 0) o los errores y "Programa rechazado"
-//   (regresa 1). Con --tokens, --tree, --tablas y --cuadruplos imprime el
-//   resultado de cada fase.
-//   Usa: el código que genera ANTLR (generated/) y generador.hpp, que incluye
-//   todo lo demás.
+//   (regresa 1). Con --tokens, --tree, --tablas, --cuadruplos y --objeto imprime
+//   el resultado de cada fase. Con --ejecutar, en vez de "Programa aceptado" sale
+//   lo que imprime el programa (regresa 1 si hubo un error de ejecución).
+//   Usa: el código que genera ANTLR (generated/), generador.hpp y
+//   maquina_virtual.hpp, que incluyen todo lo demás.
 // ============================================================================
 
 #include <fstream>
@@ -27,6 +29,7 @@
 #include "BabyDuckLexer.h"
 #include "BabyDuckParser.h"
 #include "generador.hpp"
+#include "maquina_virtual.hpp"
 
 using namespace antlr4;
 
@@ -52,6 +55,8 @@ int main(int argc, char* argv[]) {
     bool mostrarArbol = false;
     bool mostrarTablas = false;
     bool mostrarCuadruplos = false;
+    bool mostrarObjeto = false;
+    bool ejecutar = false;
     std::string ruta;
 
     for (int i = 1; i < argc; i++) {
@@ -64,13 +69,18 @@ int main(int argc, char* argv[]) {
             mostrarTablas = true;
         } else if (arg == "--cuadruplos") {
             mostrarCuadruplos = true;
+        } else if (arg == "--objeto") {
+            mostrarObjeto = true;
+        } else if (arg == "--ejecutar") {
+            ejecutar = true;
         } else {
             ruta = arg;
         }
     }
 
     if (ruta.empty()) {
-        std::cerr << "Uso: " << argv[0] << " [--tokens] [--tree] [--tablas] [--cuadruplos] archivo\n";
+        std::cerr << "Uso: " << argv[0]
+                  << " [--tokens] [--tree] [--tablas] [--cuadruplos] [--objeto] [--ejecutar] archivo\n";
         return 1;
     }
 
@@ -117,6 +127,7 @@ int main(int argc, char* argv[]) {
     int totalErrores = erroresLexicos.errores + erroresSintacticos.errores;
 
     // Semantica: solo si el programa es sintacticamente correcto. Se recorre el arbol y los puntos neuralgicos llenan el directorio de funciones y generan los cuadruplos
+    ProgramaObjeto objeto;
     if (totalErrores == 0) {
         GeneradorCuadruplos semantica;
         tree::ParseTreeWalker::DEFAULT.walk(&semantica, arbol);
@@ -130,10 +141,28 @@ int main(int argc, char* argv[]) {
             std::cout << "--- Cuádruplos ---\n";
             semantica.codigo.imprimir(std::cout);
         }
+        if (totalErrores == 0) objeto = construirObjeto(semantica.directorio, semantica.codigo);
+        if (mostrarObjeto && totalErrores == 0) {
+            std::cout << "--- Programa objeto ---\n";
+            imprimirObjeto(std::cout, objeto);
+        }
     }
     if (totalErrores > 0) {
         std::cerr << "Programa rechazado: " << totalErrores << " error(es).\n";
         return 1;
+    }
+
+    // Maquina virtual: ejecuta el programa objeto (read lee de la entrada estandar)
+    if (ejecutar) {
+        try {
+            MaquinaVirtual vm(objeto, std::cin, std::cout);
+            vm.ejecutar();
+        } catch (const ErrorEjecucion& e) {
+            std::cout.flush();
+            std::cerr << "Error de ejecución " << e.what() << "\n";
+            return 1;
+        }
+        return 0;
     }
 
     std::cout << "Programa aceptado.\n";

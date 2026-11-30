@@ -1,0 +1,42 @@
+program anidadas;
+var x, contador : int;
+var y : float;
+
+int suma(a : int, b : int) [
+    {
+        contador = contador + 1;
+        return a + b;
+    }
+];
+
+int doble(a : int) [
+    {
+        contador = contador + 1;
+        return a * 2;
+    }
+];
+
+float mitad(v : float) [
+    {
+        return v / 2;
+    }
+];
+
+void muestra(etiqueta : int, valor : float) [
+    var x : float;
+    {
+        x = valor * 10;
+        print("muestra", etiqueta, valor, x);
+    }
+];
+
+main {
+    contador = 0;
+    x = 3;
+    y = 1.5;
+    print("suma(doble(x), suma(x, 1)) =", suma(doble(x), suma(x, 1)));
+    muestra(x, mitad(x));
+    muestra(suma(1, 2) * doble(5), mitad(y) + mitad(mitad(8.0)));
+    print("x global sigue en", x, "y llamadas a int:", contador);
+}
+end

@@ -1,0 +1,5 @@
+int: 9 5 14 3
+float: 3.5 3.5 5.0 -2.5 -7
+precedencia: 13 27 4 2
+relacionales: true false true true
+negativos: -2 5.0

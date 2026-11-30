@@ -222,6 +222,13 @@ public:
         return *v;
     }
 
+    // Funciones en orden de declaracion (tabla de vm)
+    std::vector<const Funcion*> funcionesEnOrden() const {
+        std::vector<const Funcion*> res;
+        for (const auto& n : orden) res.push_back(funciones.find(n));
+        return res;
+    }
+
     const std::string& nombrePrograma() const { return programa; }
     const TablaVariables& variablesGlobales() const { return globales; }
     const Funcion* enFuncion() const { return funcionActual; }

@@ -1,0 +1,10 @@
+program infinita;
+void f(n : int) [
+    {
+        f(n + 1);
+    }
+];
+main {
+    f(0);
+}
+end

@@ -158,6 +158,12 @@ public:
         }
     }
 
+    // PN-L4  fin de print ( ... ) ; : (println, _, _, _) termina la linea impresa
+    void exitPrint(BabyDuckParser::PrintContext*) override {
+        if (omitirFuncion) return;
+        codigo.generar("println", "", "", "");
+    }
+
     // Estatutos no lineales: if / while
 
     // PN-C1  despues de la condicion de if o while: (GOTOF, cond, _, ?)
