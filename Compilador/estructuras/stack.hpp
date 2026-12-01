@@ -37,7 +37,7 @@ public:
         return data_.back(); // ultimo elemento en el vector
     }
     
-    // helpers
+    // Consultas
     
     bool empty() const { return data_.empty(); }
     

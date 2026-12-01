@@ -1,0 +1,28 @@
+program fibonacciIterativo;
+var limite, posicion : int;
+
+int terminoSerie(pos : int) [
+    var previo, valor, restantes : int;
+    {
+        previo = 1;
+        valor = 0;
+        restantes = pos;
+        while (restantes > 0) do {
+            valor = valor + previo;
+            previo = valor - previo;
+            restantes = restantes - 1;
+        };
+        return valor;
+    }
+];
+
+main {
+    print("Serie de Fibonacci con una funcion iterativa. Escribe el limite:");
+    read(limite);
+    posicion = 0;
+    while (posicion < limite + 1) do {
+        print("termino", posicion, "de la serie:", terminoSerie(posicion));
+        posicion = posicion + 1;
+    };
+}
+end

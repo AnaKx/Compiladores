@@ -1,0 +1,26 @@
+program factorialIterativo;
+var limite, actual : int;
+
+int multiplicaHasta(tope : int) [
+    var acumulado, contador : int;
+    {
+        acumulado = 1;
+        contador = tope;
+        while (contador > 1) do {
+            acumulado = acumulado * contador;
+            contador = contador - 1;
+        };
+        return acumulado;
+    }
+];
+
+main {
+    print("Factoriales con una funcion iterativa. Escribe el limite:");
+    read(limite);
+    actual = 0;
+    while (actual < limite + 1) do {
+        print("factorial de", actual, "es", multiplicaHasta(actual));
+        actual = actual + 1;
+    };
+}
+end

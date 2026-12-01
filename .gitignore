@@ -13,8 +13,8 @@ tests
 *.out
 
 # ANTLR
-/Compilador/generated/
+/Compilador/1_lexico_sintaxis/generated/
 /Compilador/compilador
-/Compilador/pruebas/2_semantica/test_tablas
-/Compilador/pruebas/3_codigo_intermedio/test_cuadruplos
-/Compilador/pruebas/4_maquina_virtual/test_maquina
+/Compilador/pruebas/2_semantica/unitarias/test_tablas
+/Compilador/pruebas/3_codigo_intermedio/unitarias/test_cuadruplos
+/Compilador/pruebas/4_maquina_virtual/unitarias/test_maquina

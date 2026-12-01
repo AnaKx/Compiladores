@@ -23,6 +23,7 @@
 #include "cuadruplos.hpp"
 #include "memoria.hpp"
 
+// Regresa true si la accion lanza std::out_of_range
 template <typename F>
 bool lanzaFueraDeRango(F accion) {
     try {
@@ -46,7 +47,7 @@ int main() {
     assert(lanzaFueraDeRango([&] { p.pop(); }));
     assert(lanzaFueraDeRango([&] { p.top(); }));
 
-    // Queue: FIFO, con acceso por posición
+    // Queue: FIFO, con acceso por posicion
     Queue<std::string> f;
     f.enqueue("a");
     f.enqueue("b");
@@ -115,7 +116,7 @@ int main() {
     // El fondo falso no es operador del cubo
     assert(resultado(Tipo::INT, Tipo::INT, Op::FONDO_FALSO) == Tipo::ERROR);
 
-    // Salto pendiente que se rellena después
+    // Salto pendiente que se rellena despues
     std::size_t gotof = e.generar("GOTOF", "7000", "", "");
     e.generar("print", "", "", "1000");
     e.rellenar(gotof, e.siguiente());
@@ -136,7 +137,7 @@ int main() {
     assert(m.local(Tipo::INT) == 3000 && m.local(Tipo::FLOAT) == 4000);
     assert(m.temporal(Tipo::INT) == 5000 && m.temporal(Tipo::FLOAT) == 6000);
     assert(m.temporal(Tipo::BOOL) == 7000 && m.temporal(Tipo::BOOL) == 7001);
-    // Las constantes repetidas comparten dirección
+    // Las constantes repetidas comparten direccion
     assert(m.constante("5", Tipo::INT) == 8000 && m.constante("7", Tipo::INT) == 8001);
     assert(m.constante("5", Tipo::INT) == 8000);
     assert(m.constante("2.5", Tipo::FLOAT) == 9000 && m.letrero("\"hola\"") == 10000);
@@ -145,7 +146,7 @@ int main() {
     m.nuevoAmbito();
     assert(m.local(Tipo::INT) == 3000 && m.temporal(Tipo::BOOL) == 7000);
     assert(m.global(Tipo::INT) == 1002);
-    // Segmento y tipo se deducen de la dirección
+    // Segmento y tipo se deducen de la direccion
     assert(memoria::segmentoDe(1500) == Segmento::GLOBAL && memoria::segmentoDe(4999) == Segmento::LOCAL);
     assert(memoria::segmentoDe(7000) == Segmento::TEMPORAL && memoria::segmentoDe(10000) == Segmento::CONSTANTE);
     assert(memoria::tipoDe(2001) == Tipo::FLOAT && memoria::tipoDe(7003) == Tipo::BOOL);

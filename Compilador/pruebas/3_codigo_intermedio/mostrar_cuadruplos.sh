@@ -9,15 +9,17 @@
 #
 # Papel en el proceso:
 #   Sirve para revisar a ojo lo que produce el compilador. Lo corre
-#   `make cuadruplos`; su salida se guardó en pruebas/salida_cuadruplos.txt.
+#   `make cuadruplos`; su salida se guardó en salida_cuadruplos.txt (en esta
+#   misma carpeta). También acepta programas como argumentos.
 # ============================================================================
 
-cd "$(dirname "$0")/.."
+# Se corre desde Compilador/, donde esta ./compilador
+cd "$(dirname "$0")/../.."
 
 if [ $# -gt 0 ]; then
     archivos=("$@")
 else
-    archivos=(pruebas/validos/*.txt pruebas/3_codigo_intermedio/programas/*.txt)
+    archivos=(pruebas/2_semantica/validos/*.txt pruebas/3_codigo_intermedio/programas/*.txt)
 fi
 
 for f in "${archivos[@]}"; do

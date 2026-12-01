@@ -1,0 +1,12 @@
+Factoriales con una funcion recursiva. Escribe el limite:
+factorial de 0 es 1
+factorial de 1 es 1
+factorial de 2 es 2
+factorial de 3 es 6
+factorial de 4 es 24
+factorial de 5 es 120
+factorial de 6 es 720
+factorial de 7 es 5040
+factorial de 8 es 40320
+factorial de 9 es 362880
+factorial de 10 es 3628800

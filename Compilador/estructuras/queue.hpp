@@ -16,7 +16,6 @@
 // ============================================================================
 
 #pragma once
-#include <stdexcept> // std::out_of_range
 #include <cstddef> // std::size_t
 #include <stdexcept> // std::out_of_range
 #include <vector> // std::vector
@@ -28,7 +27,7 @@ public:
     
     void enqueue(const T& value) {
         if (size_ == buf_.size()) grow();
-        buf_[(head_ + size_) % buf_.size()] = value; // wraps around to the front
+        buf_[(head_ + size_) % buf_.size()] = value; // da la vuelta al inicio del buffer
         ++size_;
     }
     
@@ -43,8 +42,8 @@ public:
         return buf_[head_];
     }
     
-    // Acceso por posicion (0 = frente), sin sacar elementos
-    // Se usa para rellenar saltos pendientes y para imprimir los cuadruplos.
+    // Acceso por posicion (0 = frente), sin sacar elementos; se usa para rellenar
+    // saltos pendientes y para imprimir los cuadruplos
     T& at(std::size_t i) {
         if (i >= size_) throw std::out_of_range("Índice fuera de rango en Queue.");
         return buf_[(head_ + i) % buf_.size()];
@@ -55,13 +54,14 @@ public:
         return buf_[(head_ + i) % buf_.size()];
     }
 
-    // helpers
+    // Consultas
 
     bool empty() const { return size_ == 0; }
 
     std::size_t size() const { return size_; }
     
 private:
+    // Duplica el buffer y acomoda los elementos desde el indice 0
     void grow() {
         std::vector<T> bigger(buf_.size() * 2);
         for (std::size_t i = 0; i < size_; ++i)

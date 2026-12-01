@@ -176,6 +176,7 @@ private:
         throw ErrorEjecucion("read: se esperaba un " + nombreTipo(t) + " y se leyó '" + palabra + "'");
     }
 
+    // Valor de una direccion como lo muestra print
     std::string texto(int dir) {
         if (dir >= memoria::CTE_STRING) return mem.leerLetrero(dir);
         switch (memoria::tipoDe(dir)) {
@@ -199,6 +200,7 @@ private:
         return static_cast<int>(v);
     }
 
+    // Revisa que el destino de un salto sea un cuadruplo que existe
     std::size_t destino(int cuadruplo) const {
         if (cuadruplo < 0 || static_cast<std::size_t>(cuadruplo) >= obj.instrucciones.size()) {
             throw ErrorEjecucion("salto a un cuádruplo inexistente: " + std::to_string(cuadruplo));

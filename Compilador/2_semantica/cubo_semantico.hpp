@@ -36,7 +36,7 @@ constexpr Tipo E = Tipo::ERROR;
 
 // CUBO[izq][der][op]
 // op: SUMA RESTA MULT DIV  MAYOR MENOR  ASIGNA
-// En ASIGNA, izq = tipo de la variable destino, der = tipo de la expresión;
+// En ASIGNA, izq = tipo de la variable destino, der = tipo de la expresion;
 // el resultado es el tipo que queda guardado (ERROR si no es compatible).
 constexpr Tipo CUBO[NUM_TIPOS][NUM_TIPOS][NUM_OPS] = {
     // izq = INT

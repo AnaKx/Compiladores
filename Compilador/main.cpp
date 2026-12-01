@@ -17,8 +17,9 @@
 //   (regresa 1). Con --tokens, --tree, --tablas, --cuadruplos y --objeto imprime
 //   el resultado de cada fase. Con --ejecutar, en vez de "Programa aceptado" sale
 //   lo que imprime el programa (regresa 1 si hubo un error de ejecución).
-//   Usa: el código que genera ANTLR (generated/), generador.hpp y
-//   maquina_virtual.hpp, que incluyen todo lo demás.
+//   Usa: el código que genera ANTLR (1_lexico_sintaxis/generated/),
+//   reporte_errores.hpp, generador.hpp y maquina_virtual.hpp, que incluyen todo
+//   lo demás.
 // ============================================================================
 
 #include <fstream>
@@ -30,25 +31,9 @@
 #include "BabyDuckParser.h"
 #include "generador.hpp"
 #include "maquina_virtual.hpp"
+#include "reporte_errores.hpp"
 
 using namespace antlr4;
-
-// Remplazo el reporte de errores de ANTLR porque no me agrada lol
-// Se cuentan los errores e indica si son lexicos o sintacticos
-class ReporteErrores : public BaseErrorListener {
-public:
-    explicit ReporteErrores(const std::string& tipo) : tipo(tipo) {}
-
-    void syntaxError(Recognizer*, Token*, size_t linea, size_t columna,
-                     const std::string& mensaje, std::exception_ptr) override {
-        std::cerr << "Error " << tipo << " [línea " << linea << ", columna "
-                  << columna + 1 << "]: " << mensaje << "\n";
-        errores++;
-    }
-
-    std::string tipo;
-    int errores = 0;
-};
 
 int main(int argc, char* argv[]) {
     bool mostrarTokens = false;
@@ -59,6 +44,7 @@ int main(int argc, char* argv[]) {
     bool ejecutar = false;
     std::string ruta;
 
+    // Opciones de impresion; cualquier otro argumento es la ruta del programa
     for (int i = 1; i < argc; i++) {
         std::string arg = argv[i];
         if (arg == "--tokens") {
@@ -90,7 +76,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    //Scanner: convierte el texto en tokens
+    // Scanner: convierte el texto en tokens
     ANTLRInputStream entrada(archivo);
     BabyDuckLexer lexer(&entrada);
     ReporteErrores erroresLexicos("léxico");
@@ -126,7 +112,9 @@ int main(int argc, char* argv[]) {
 
     int totalErrores = erroresLexicos.errores + erroresSintacticos.errores;
 
-    // Semantica: solo si el programa es sintacticamente correcto. Se recorre el arbol y los puntos neuralgicos llenan el directorio de funciones y generan los cuadruplos
+    // Semantica y cuadruplos: solo si no hubo errores lexicos ni sintacticos
+    // Un solo recorrido del arbol llena el directorio y genera los cuadruplos;
+    // si tampoco hay errores semanticos se arma el programa objeto
     ProgramaObjeto objeto;
     if (totalErrores == 0) {
         GeneradorCuadruplos semantica;

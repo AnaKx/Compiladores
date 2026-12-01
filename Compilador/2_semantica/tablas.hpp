@@ -30,7 +30,7 @@
 #include "hash.hpp"
 #include "memoria.hpp"
 
-// Error semantico
+// Error semantico con la linea donde ocurrio
 class ErrorSemantico : public std::runtime_error {
 public:
     ErrorSemantico(const std::string& mensaje, int linea)
@@ -57,7 +57,7 @@ public:
         }
     }
 
-    // Agrega una variable con su direccion; lanza ErrorSemantico si ya existe en el ambito.
+    // Agrega una variable con su direccion; lanza ErrorSemantico si ya existe en el ambito
     void agregar(const std::string& nombre, Tipo tipo, int linea, int direccion) {
         revisarNueva(nombre, linea);
         tabla.put(nombre, Variable{nombre, tipo, linea, direccion});
@@ -107,7 +107,7 @@ public:
         funcionActual = nullptr;
     }
 
-    // Variable global (sección `var` antes de las funciones).
+    // Variable global (seccion var antes de las funciones)
     void agregarGlobal(const std::string& nombre, Tipo tipo, int linea) {
         if (nombre == programa) {
             throw ErrorSemantico("'" + nombre + "' ya es el nombre del programa", linea);
@@ -145,7 +145,7 @@ public:
         return f;
     }
 
-    // Parsmetro de la funcion actual va a su firma y a su tabla de variables
+    // Parametro de la funcion actual: va a su firma y a su tabla de variables
     void agregarParametro(const std::string& nombre, Tipo tipo, int linea) {
         agregarLocal(nombre, tipo, linea);
         funcionActual->parametros.push_back(tipo);
@@ -169,7 +169,7 @@ public:
         recursosGlobales.contar(tipo);
     }
 
-    // Temporal del ambito actual (funcion o main); cuenta para su tamaño
+    // Temporal del ambito actual (funcion o main); cuenta para su tamano
     int temporal(Tipo tipo, int linea) {
         int dir = direccion(linea, [&] { return memoria.temporal(tipo); });
         (funcionActual ? funcionActual->temporales : temporalesMain).contar(tipo);
@@ -222,7 +222,7 @@ public:
         return *v;
     }
 
-    // Funciones en orden de declaracion (tabla de vm)
+    // Funciones en orden de declaracion (para la tabla de funciones de la maquina virtual)
     std::vector<const Funcion*> funcionesEnOrden() const {
         std::vector<const Funcion*> res;
         for (const auto& n : orden) res.push_back(funciones.find(n));
@@ -294,6 +294,6 @@ private:
     Recursos recursosGlobales; // variables globales + valores de regreso
     Recursos temporalesMain;
     Hash<std::string, Funcion> funciones;
-    std::vector<std::string> orden; // funciones en orden de declaración
+    std::vector<std::string> orden; // funciones en orden de declaracion
     Funcion* funcionActual = nullptr;
 };

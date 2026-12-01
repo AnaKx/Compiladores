@@ -1,0 +1,22 @@
+program factorialRecursivo;
+var limite, actual : int;
+
+int multiplicaRec(m : int) [
+    {
+        if (m > 1) {
+            return m * multiplicaRec(m - 1);
+        };
+        return 1;
+    }
+];
+
+main {
+    print("Factoriales con una funcion recursiva. Escribe el limite:");
+    read(limite);
+    actual = 0;
+    while (actual < limite + 1) do {
+        print("factorial de", actual, "es", multiplicaRec(actual));
+        actual = actual + 1;
+    };
+}
+end

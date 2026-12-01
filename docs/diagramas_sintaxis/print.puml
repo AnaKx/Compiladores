@@ -1,0 +1,3 @@
+@startebnf
+print = "print", "(", (expresion | "CTE_STRING"), ? L3 ?, {",", (expresion | "CTE_STRING"), ? L3 ?}, ")", ";", ? L4 ?;
+@endebnf

@@ -34,7 +34,7 @@
 #include "memoria.hpp"
 #include "tablas.hpp"
 
-// codigos de operacion que interpreta la vm
+// Codigos de operacion que interpreta la maquina virtual
 enum class CodigoOp {
     SUMA, RESTA, MULT, DIV, MAYOR, MENOR, ASIGNA, NEG,
     READ, PRINT, PRINTLN,
@@ -43,7 +43,7 @@ enum class CodigoOp {
     END
 };
 
-constexpr int NADA = -1; // campo vacío "_"
+constexpr int NADA = -1; // campo vacio "_"
 
 struct Instruccion {
     CodigoOp op;
@@ -52,7 +52,7 @@ struct Instruccion {
     int res = NADA;
 };
 
-// lo que la vm sabe de cada funcion
+// Lo que la maquina virtual sabe de cada funcion
 struct InfoFuncion {
     std::string nombre;
     int inicio = 0; // primer cuadruplo
@@ -65,7 +65,7 @@ struct InfoFuncion {
 
 struct ProgramaObjeto {
     std::vector<Instruccion> instrucciones;
-    std::vector<InfoFuncion> funciones; // ERA / GOSUB guardan el índice aquí
+    std::vector<InfoFuncion> funciones; // ERA / GOSUB guardan el indice de esta tabla
     Recursos globales; // tamano del segmento global
     Recursos temporalesMain; // tamano del bloque temporal del marco de main
     std::vector<std::pair<int, std::string>> constantes; // (direccion, valor)
@@ -73,6 +73,7 @@ struct ProgramaObjeto {
 };
 
 namespace objeto_detalle {
+// Operador del cuadruplo (texto) -> codigo de operacion
 inline CodigoOp codigoDe(const std::string& op) {
     static const std::pair<const char*, CodigoOp> tabla[] = {
         {"+", CodigoOp::SUMA}, {"-", CodigoOp::RESTA}, {"*", CodigoOp::MULT},
@@ -89,6 +90,7 @@ inline CodigoOp codigoDe(const std::string& op) {
     throw std::runtime_error("código de operación desconocido: " + op);
 }
 
+// Campo del cuadruplo -> entero (vacio = NADA)
 inline int numero(const std::string& campo) { return campo.empty() ? NADA : std::stoi(campo); }
 }  // namespace objeto_detalle
 

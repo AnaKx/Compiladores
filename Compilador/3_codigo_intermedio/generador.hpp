@@ -59,10 +59,11 @@ public:
     }
 
     // PN-E5  al terminar un factor:
-    //   ( expresion ) se quita el fondo falso (el resultado ya esta en PilaO)
-    //   ID / cte se mete el operando (con su signo)
-    //   llamada con tipo: (=, dirRegreso, _, tN) copia el valor regresado a un temporal;
-    //   llamada void: error, no regresa valor y despues, si arriba de POper hay * o /, se genera ese cuadruplo
+    //   ( expresion )    se quita el fondo falso (el resultado ya esta en PilaO)
+    //   ID / cte         se mete el operando (con su signo)
+    //   llamada con tipo (=, dirRegreso, _, tN) copia el valor regresado a un temporal
+    //   llamada void     error: no regresa un valor
+    //   despues, si arriba de POper hay * o /, se genera ese cuadruplo
     void exitFactor(BabyDuckParser::FactorContext* ctx) override {
         if (omitirFuncion) return;
         if (ctx->LPAREN()) {
@@ -93,7 +94,7 @@ public:
         resolverSi(Op::MULT, Op::DIV);
     }
 
-    // PN-E6 al terminar un termino: si arriba de POper hay + o -, se genera
+    // PN-E6  al terminar un termino: si arriba de POper hay + o -, se genera
     void exitTermino(BabyDuckParser::TerminoContext*) override {
         if (omitirFuncion) return;
         resolverSi(Op::SUMA, Op::RESTA);
@@ -101,7 +102,7 @@ public:
 
     // Estatutos lineales
 
-    // PN-L1  ID = expresion ;   genera (=, valor, _, ID)
+    // PN-L1  ID = expresion ; genera (=, valor, _, ID)
     void exitAssign(BabyDuckParser::AssignContext* ctx) override {
         auto* id = ctx->ID();
         if (omitirFuncion || !id || codigo.pilaO.empty()) return;
@@ -120,7 +121,7 @@ public:
     }
 
     // PN-R1  return expresion ; : revisa el tipo contra el de la funcion y genera
-    //        (RETURN, valor, _, funcion): guarda el valor y termina la funcion
+    //        (RETURN, valor, _, dirRegreso): guarda el valor y termina la funcion
     void exitRetorno(BabyDuckParser::RetornoContext* ctx) override {
         if (omitirFuncion || codigo.pilaO.empty()) return;
         auto [valor, tipo] = codigo.popOperando();
@@ -254,7 +255,7 @@ public:
         codigo.generar("END", "", "", "");
     }
 
-    // PN-F4  void ID : su codigo empieza en el siguiente cuadruplo
+    // PN-F4  (void | type) ID : su codigo empieza en el siguiente cuadruplo
     void enterFuncs(BabyDuckParser::FuncsContext* ctx) override {
         AnalizadorSemantico::enterFuncs(ctx);
         if (!omitirFuncion) directorio.fijarInicio(static_cast<int>(codigo.siguiente()));
@@ -310,9 +311,11 @@ private:
         codigo.generar("PARAM", dir(valor), "", dir(destino));
     }
 
+    // Direccion como texto, para un campo del cuadruplo
     static std::string dir(int direccion) { return std::to_string(direccion); }
 
-    // Pide un temporal del tipo dado al ambito actual. Un resultado con error de tipo no ocupa memoria (el programa se rechaza y no se imprimen cuadruplos).
+    // Pide un temporal del tipo dado al ambito actual. Un resultado con error de tipo no
+    // ocupa memoria (el programa se rechaza y no se imprimen cuadruplos)
     int nuevoTemporal(Tipo tipo, Nodo* donde) {
         int d = memoria::SIN_DIRECCION;
         if (tipo == Tipo::ERROR) return d;
@@ -320,6 +323,7 @@ private:
         return d;
     }
 
+    // POper y tokensOp siempre se mueven juntos
     void pushOperador(Op op, Nodo* token) {
         codigo.poper.push(op);
         tokensOp.push(token);

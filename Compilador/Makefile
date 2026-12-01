@@ -17,35 +17,37 @@ SEM := 2_semantica
 COD := 3_codigo_intermedio
 VM := 4_maquina_virtual
 EST := estructuras
+GEN := $(LEXSIN)/generated
 
 # Con -I de cada carpeta, los #include "archivo.hpp" funcionan sin escribir la carpeta
-INCLUDES := -I$(SEM) -I$(COD) -I$(VM) -I$(EST)
+INCLUDES := -I$(LEXSIN) -I$(SEM) -I$(COD) -I$(VM) -I$(EST)
 
 BREW := $(shell brew --prefix)
 CXX := clang++
-CXXFLAGS := -std=c++17 -Wall -I$(BREW)/include/antlr4-runtime -Igenerated $(INCLUDES)
+CXXFLAGS := -std=c++17 -Wall -I$(BREW)/include/antlr4-runtime -I$(GEN) $(INCLUDES)
 LDFLAGS := -L$(BREW)/lib -lantlr4-runtime -Wl,-rpath,$(BREW)/lib
 
-GENERADOS := generated/BabyDuckLexer.cpp generated/BabyDuckParser.cpp \
-             generated/BabyDuckListener.cpp generated/BabyDuckBaseListener.cpp
+GENERADOS := $(GEN)/BabyDuckLexer.cpp $(GEN)/BabyDuckParser.cpp \
+             $(GEN)/BabyDuckListener.cpp $(GEN)/BabyDuckBaseListener.cpp
 FUENTES := main.cpp $(GENERADOS)
 
 ESTRUCTURAS := $(EST)/stack.hpp $(EST)/queue.hpp $(EST)/hash.hpp
+LEXICO := $(LEXSIN)/reporte_errores.hpp
 SEMANTICO := $(SEM)/cubo_semantico.hpp $(SEM)/tablas.hpp $(SEM)/semantica.hpp
 CODIGO := $(COD)/memoria.hpp $(COD)/cuadruplos.hpp $(COD)/generador.hpp
 MAQUINA := $(VM)/programa_objeto.hpp $(VM)/memoria_ejecucion.hpp $(VM)/maquina_virtual.hpp
 
-compilador: $(FUENTES) $(SEMANTICO) $(CODIGO) $(MAQUINA) $(ESTRUCTURAS)
+compilador: $(FUENTES) $(LEXICO) $(SEMANTICO) $(CODIGO) $(MAQUINA) $(ESTRUCTURAS)
 	$(CXX) $(CXXFLAGS) $(FUENTES) -o $@ $(LDFLAGS)
 
 # ANTLR lee la gramatica y genera el codigo C++ del scanner, del parser y del listener
 $(GENERADOS): $(LEXSIN)/BabyDuck.g4
-	antlr -Dlanguage=Cpp -listener -o generated -Xexact-output-dir $(LEXSIN)/BabyDuck.g4
+	antlr -Dlanguage=Cpp -listener -o $(GEN) -Xexact-output-dir $(LEXSIN)/BabyDuck.g4
 
-# Las pruebas unitarias se compilan junto a su código, en la carpeta de su fase
-TEST_TABLAS := pruebas/$(SEM)/test_tablas
-TEST_CUADRUPLOS := pruebas/$(COD)/test_cuadruplos
-TEST_MAQUINA := pruebas/$(VM)/test_maquina
+# Cada prueba unitaria se compila en la carpeta unitarias/ de su fase
+TEST_TABLAS := pruebas/$(SEM)/unitarias/test_tablas
+TEST_CUADRUPLOS := pruebas/$(COD)/unitarias/test_cuadruplos
+TEST_MAQUINA := pruebas/$(VM)/unitarias/test_maquina
 
 test: compilador $(TEST_TABLAS) $(TEST_CUADRUPLOS) $(TEST_MAQUINA)
 	./pruebas/correr_pruebas.sh
@@ -53,9 +55,9 @@ test: compilador $(TEST_TABLAS) $(TEST_CUADRUPLOS) $(TEST_MAQUINA)
 	./$(TEST_CUADRUPLOS)
 	./$(TEST_MAQUINA)
 
-# Despliegue la fila de cuadruplos de los programas de prueba
+# Despliega la fila de cuadruplos de los programas de prueba
 cuadruplos: compilador
-	./pruebas/mostrar_cuadruplos.sh
+	./pruebas/$(COD)/mostrar_cuadruplos.sh
 
 # Pruebas del directorio de funciones y tablas de variables (sin ANTLR)
 test_tablas: $(TEST_TABLAS)
@@ -73,6 +75,6 @@ $(TEST_MAQUINA): $(TEST_MAQUINA).cpp $(MAQUINA) $(CODIGO) $(SEMANTICO) $(ESTRUCT
 	$(CXX) -std=c++17 -Wall $(INCLUDES) $@.cpp -o $@
 
 clean:
-	rm -rf generated compilador $(TEST_TABLAS) $(TEST_CUADRUPLOS) $(TEST_MAQUINA)
+	rm -rf $(GEN) compilador $(TEST_TABLAS) $(TEST_CUADRUPLOS) $(TEST_MAQUINA)
 
 .PHONY: test clean cuadruplos test_tablas test_cuadruplos test_maquina

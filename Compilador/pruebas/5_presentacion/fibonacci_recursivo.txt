@@ -1,0 +1,22 @@
+program fibonacciRecursivo;
+var limite, posicion : int;
+
+int terminoRec(pos : int) [
+    {
+        if (pos > 1) {
+            return terminoRec(pos - 2) + terminoRec(pos - 1);
+        };
+        return pos;
+    }
+];
+
+main {
+    print("Serie de Fibonacci con una funcion recursiva. Escribe el limite:");
+    read(limite);
+    posicion = 0;
+    while (posicion < limite + 1) do {
+        print("termino", posicion, "de la serie:", terminoRec(posicion));
+        posicion = posicion + 1;
+    };
+}
+end

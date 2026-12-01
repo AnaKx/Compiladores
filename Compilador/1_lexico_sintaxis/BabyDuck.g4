@@ -28,7 +28,7 @@ programa
 
 varsList
     : vars varsList
-    | /* ε */
+    | /* vacio */
     ;
 
 vars
@@ -41,7 +41,7 @@ idlist
 
 idlistElem
     : COMMA ID idlistElem
-    | /* ε */
+    | /* vacio */
     ;
 
 type
@@ -51,7 +51,7 @@ type
 
 funcList
     : funcs funcList
-    | /* ε */
+    | /* vacio */
     ;
 
 // Una funcion puede ser void o regresar un valor (int/float)
@@ -61,12 +61,12 @@ funcs
 
 params
     : ID COLON type paramsTail
-    | /* ε */
+    | /* vacio */
     ;
 
 paramsTail
     : COMMA ID COLON type paramsTail
-    | /* ε */
+    | /* vacio */
     ;
 
 body
@@ -75,7 +75,7 @@ body
 
 statementList
     : statement statementList
-    | /* ε */
+    | /* vacio */
     ;
 
 statement
@@ -104,7 +104,7 @@ expresion
 expRelTail
     : GT exp
     | LT exp
-    | /* ε */
+    | /* vacio */
     ;
 
 exp
@@ -114,7 +114,7 @@ exp
 expArTail
     : PLUS termino expArTail
     | MINUS termino expArTail
-    | /* ε */
+    | /* vacio */
     ;
 
 termino
@@ -124,7 +124,7 @@ termino
 termTail
     : TIMES factor termTail
     | DIVIDE factor termTail
-    | /* ε */
+    | /* vacio */
     ;
 
 factor
@@ -137,7 +137,7 @@ factor
 signOpt
     : PLUS
     | MINUS
-    | /* ε */
+    | /* vacio */
     ;
 
 cte
@@ -151,7 +151,7 @@ condition
 
 elseopt
     : ELSE body
-    | /* ε */
+    | /* vacio */
     ;
 
 cycle
@@ -168,12 +168,12 @@ llamada
 
 arglist
     : expresion arglistTail
-    | /* ε */
+    | /* vacio */
     ;
 
 arglistTail
     : COMMA expresion arglistTail
-    | /* ε */
+    | /* vacio */
     ;
 
 print
@@ -186,7 +186,7 @@ printList
 
 printListTail
     : COMMA printItem printListTail
-    | /* ε */
+    | /* vacio */
     ;
 
 printItem

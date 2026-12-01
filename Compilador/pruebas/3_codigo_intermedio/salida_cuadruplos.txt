@@ -1,5 +1,5 @@
 ==================================================================
- pruebas/validos/ambitos.txt
+ pruebas/2_semantica/validos/ambitos.txt
 ==================================================================
      1	program ambitos;
      2	var x, total : int;
@@ -78,7 +78,7 @@ Programa: ambitos
 Programa aceptado.
 
 ==================================================================
- pruebas/validos/completo.txt
+ pruebas/2_semantica/validos/completo.txt
 ==================================================================
      1	program demo;
      2	var i, n : int;
@@ -169,7 +169,7 @@ Programa: demo
 Programa aceptado.
 
 ==================================================================
- pruebas/validos/minimo.txt
+ pruebas/2_semantica/validos/minimo.txt
 ==================================================================
      1	program vacio;
      2	main { }

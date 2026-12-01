@@ -41,7 +41,9 @@ Compilador/
 ├── main.cpp                  corre todas las fases en orden
 ├── Makefile
 ├── 1_lexico_sintaxis/        Fase 1-2: scanner y parser
-│   └── BabyDuck.g4
+│   ├── BabyDuck.g4
+│   ├── reporte_errores.hpp
+│   └── generated/            código que genera ANTLR (no se edita)
 ├── 2_semantica/              Fase 3: análisis semántico
 │   ├── cubo_semantico.hpp
 │   ├── tablas.hpp
@@ -58,12 +60,12 @@ Compilador/
 │   ├── stack.hpp
 │   ├── queue.hpp
 │   └── hash.hpp
-├── generated/                código que genera ANTLR (no se edita)
-└── pruebas/
+└── pruebas/                  mismas carpetas por fase (ver abajo)
 ```
 
 - `1_lexico_sintaxis/BabyDuck.g4`: tokens (expresiones regulares) y reglas gramaticales.
-- `main.cpp`: corre el scanner, el parser y la semántica, y reporta errores léxicos, sintácticos y semánticos con línea y columna.
+- `1_lexico_sintaxis/reporte_errores.hpp`: sustituye el reporte de errores de ANTLR; imprime los errores léxicos y sintácticos con línea y columna y los cuenta.
+- `main.cpp`: corre las fases en orden (scanner, parser, semántica + cuádruplos, programa objeto y máquina virtual) y junta sus errores.
 - `2_semantica/semantica.hpp`: puntos neurálgicos (listener de ANTLR) que crean y llenan el directorio y validan declaraciones.
 - `2_semantica/cubo_semantico.hpp`: cubo semántico (tipo resultado de cada operador).
 - `2_semantica/tablas.hpp`: Directorio de Funciones y Tablas de Variables (ver abajo).
@@ -84,28 +86,29 @@ Los `#include` solo llevan el nombre del archivo (`#include "tablas.hpp"`): el M
 
 ```
 pruebas/
-├── correr_pruebas.sh             corre todos los programas de prueba (lo usa make test)
-├── mostrar_cuadruplos.sh         imprime programa + directorio + cuádruplos (make cuadruplos)
-├── salida_cuadruplos.txt         salida guardada de make cuadruplos
-├── validos/                      programas completos que deben aceptarse
+├── correr_pruebas.sh                 corre todos los programas de prueba (lo usa make test)
 ├── 1_lexico_sintaxis/
-│   ├── errores_lexicos/          deben rechazarse con un "Error léxico"
-│   └── errores_sintacticos/      deben rechazarse con un "Error sintáctico"
+│   ├── errores_lexicos/              deben rechazarse con un "Error léxico"
+│   └── errores_sintacticos/          deben rechazarse con un "Error sintáctico"
 ├── 2_semantica/
-│   ├── errores/                  deben rechazarse con un "Error semántico"
-│   └── test_tablas.cpp           prueba unitaria de hash.hpp y tablas.hpp
+│   ├── validos/                      programas completos que deben aceptarse
+│   ├── errores/                      deben rechazarse con un "Error semántico"
+│   └── unitarias/test_tablas.cpp     prueba unitaria de hash.hpp y tablas.hpp
 ├── 3_codigo_intermedio/
-│   ├── programas/                *.txt + *.esperado (salida de --tablas --cuadruplos)
-│   └── test_cuadruplos.cpp       prueba unitaria de pilas, fila y memoria virtual
-└── 4_maquina_virtual/
-    ├── programas/                *.txt + *.entrada (opcional) + *.esperado (salida de --ejecutar)
-    ├── errores_ejecucion/        compilan, pero deben fallar con un "Error de ejecución"
-    └── test_maquina.cpp          prueba unitaria de la memoria de ejecución y la VM
+│   ├── programas/                    *.txt + *.esperado (salida de --tablas --cuadruplos)
+│   ├── unitarias/test_cuadruplos.cpp prueba unitaria de pilas, fila y memoria virtual
+│   ├── mostrar_cuadruplos.sh         imprime programa + directorio + cuádruplos (make cuadruplos)
+│   └── salida_cuadruplos.txt         salida guardada de make cuadruplos
+├── 4_maquina_virtual/
+│   ├── programas/                    *.txt + *.entrada (opcional) + *.esperado (salida de --ejecutar)
+│   ├── errores_ejecucion/            compilan, pero deben fallar con un "Error de ejecución"
+│   └── unitarias/test_maquina.cpp    prueba unitaria de la memoria de ejecución y la VM
+└── 5_presentacion/                   factorial y Fibonacci en main, iterativo y recursivo
 ```
 
 El nombre de cada programa con error dice qué error tiene (p. ej.
 `2_semantica/errores/var_no_declarada.txt`). `correr_pruebas.sh` revisa que se rechace
-**y** que lo detecte la fase correcta. Las pruebas unitarias se compilan junto a su `.cpp`.
+**y** que lo detecte la fase correcta. Las pruebas unitarias se compilan en su carpeta `unitarias/`.
 
 ## Directorio de Funciones y Tablas de Variables
 
@@ -384,7 +387,7 @@ n = 10 factorial: 3628800 fibonacci: 55
 
 ## Casos de Prueba
 
-`make test` corre **52 casos** de punta a punta (más tres pruebas unitarias). Cada caso dice
+`make test` corre **58 casos** de punta a punta (más tres pruebas unitarias). Cada caso dice
 `OK` solo si el compilador lo acepta/rechaza como se espera **y** en la fase correcta; los
 programas que se ejecutan comparan su salida completa contra un `.esperado`.
 
@@ -393,7 +396,7 @@ make test
 ```
 
 ```
-OK     pruebas/validos/ambitos.txt
+OK     pruebas/1_lexico_sintaxis/errores_lexicos/caracter_invalido.txt
 ...
 OK     pruebas/4_maquina_virtual/errores_ejecucion/variable_sin_valor.txt
 Todas las pruebas de tablas pasaron.
@@ -415,6 +418,16 @@ Ejemplo de demostración:
 
 ```bash
 ./compilador --ejecutar pruebas/4_maquina_virtual/programas/entrada.txt < pruebas/4_maquina_virtual/programas/entrada.entrada
+```
+
+### Presentación (`5_presentacion/`)
+
+Factorial (entrada `10`) y serie de Fibonacci (entrada `15`), cada uno de tres formas: todo en
+`main` (`*_main`), con una función iterativa (`*_iterativo`) y con una función recursiva
+(`*_recursivo`). Las tres versiones de cada uno deben dar la misma tabla de resultados.
+
+```bash
+./compilador --ejecutar pruebas/5_presentacion/factorial_recursivo.txt
 ```
 
 ### Errores de ejecución (`4_maquina_virtual/errores_ejecucion/`)
@@ -456,16 +469,16 @@ con línea y columna:
 | Sintáctico (5) | `falta_end`, `falta_punto_y_coma`, `if_sin_punto_y_coma`, `igual_igual`, `string_en_asignacion` | `Error sintáctico [línea 3, columna 1]: missing ';' at 'main'` |
 | Semántico (22) | declaraciones dobles (variable, parámetro, función, global = función/programa), no declaradas, tipos incompatibles (asignación, aritmética, condición, argumento, `return`), número de argumentos, `return` en main/void, función sin `return`, void en expresión | `Error semántico [línea 3, columna 8]: 'f' espera 2 argumento(s) y recibió 1` |
 
-### Programas válidos (`validos/`)
+### Programas válidos (`2_semantica/validos/`)
 
 `minimo` (programa vacío), `ambitos` (locales vs. globales) y `completo` (todos los
 estatutos) deben aceptarse.
 
 ### Pruebas unitarias
 
-- `2_semantica/test_tablas.cpp`: `Hash`, altas y búsquedas en el directorio, ocultamiento de globales.
-- `3_codigo_intermedio/test_cuadruplos.cpp`: `Stack`, `Queue`, rellenado de saltos, contadores de memoria y segmento lleno.
-- `4_maquina_virtual/test_maquina.cpp`: traducción dirección → casilla, marcos de activación y un programa objeto armado a mano.
+- `2_semantica/unitarias/test_tablas.cpp`: `Hash`, altas y búsquedas en el directorio, ocultamiento de globales.
+- `3_codigo_intermedio/unitarias/test_cuadruplos.cpp`: `Stack`, `Queue`, rellenado de saltos, contadores de memoria y segmento lleno.
+- `4_maquina_virtual/unitarias/test_maquina.cpp`: traducción dirección → casilla, marcos de activación y un programa objeto armado a mano.
 
 ## Cobertura de la Rúbrica
 
@@ -478,7 +491,7 @@ estatutos) deben aceptarse.
 | E. Parametrización | PN F2 (tipo y número de argumentos), `PARAM` al marco pendiente | `llamadas_anidadas`, `argumento_tipo`, `num_argumentos` |
 | F. Documentación | este README y el encabezado de cada archivo | — |
 | G. Estructuras de compilación y mapa de memoria | secciones *Directorio de Funciones*, *Memoria Virtual*, *Pilas y Fila*, *Mapa de Memoria de Ejecución* | `test_tablas`, `test_cuadruplos`, `test_maquina` |
-| H. Casos de prueba | esta sección y `make test` | 52 casos + 3 unitarias |
+| H. Casos de prueba | esta sección y `make test` | 58 casos + 3 unitarias |
 
 Eficiencia: cada marco reserva exactamente los locales y temporales que calculó el
 compilador para esa función (no un bloque fijo de 1000), las constantes repetidas comparten

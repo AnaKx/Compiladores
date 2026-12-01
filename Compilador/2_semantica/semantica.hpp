@@ -38,7 +38,7 @@ public:
         if (ctx->ID()) directorio.iniciarPrograma(ctx->ID()->getText());
     }
 
-    // PN2 var idlist : type ; cada ID va a la tabla del ambito actual
+    // PN2 var idlist : type ; : cada ID va a la tabla del ambito actual
     void exitVars(BabyDuckParser::VarsContext* ctx) override {
         if (omitirFuncion || !ctx->type()) return;
         Tipo tipo = tipoDe(ctx->type());
@@ -63,7 +63,7 @@ public:
         if (ok && ctx->type()) intentar(id, [&] { directorio.fijarRetorno(tipoDe(ctx->type()), linea(id)); });
     }
 
-    // PN4 ID : type  (cada parametro) lleva a la firma y a la tabla local
+    // PN4 ID : type (cada parametro): va a la firma y a la tabla local
     void enterParams(BabyDuckParser::ParamsContext* ctx) override {
         agregarParametro(ctx->ID(), ctx->type());
     }
@@ -71,7 +71,7 @@ public:
         agregarParametro(ctx->ID(), ctx->type());
     }
 
-    // PN5: ] ; (fin de la funcion), una funcion con tipo debe tener un return; se cierra su ambito, se regresa a globales
+    // PN5 ] ; (fin de la funcion): una funcion con tipo debe tener un return; se cierra su ambito y se regresa a las globales
     void exitFuncs(BabyDuckParser::FuncsContext* ctx) override {
         const Funcion* f = directorio.enFuncion();
         if (!omitirFuncion && f && !f->esVoid && !f->tieneReturn && ctx->ID()) {
@@ -100,19 +100,19 @@ public:
         directorio.marcarReturn();
     }
 
-    // PN6 main el cuerpo de main usa el ambito global
+    // PN6 main: el cuerpo de main usa el ambito global
     void enterBody(BabyDuckParser::BodyContext* ctx) override {
         if (dynamic_cast<BabyDuckParser::ProgramaContext*>(ctx->parent)) {
             directorio.terminarFuncion();
         }
     }
 
-    // PN7 uso de una variable (asignacion, factor y read) debe estar declarada
+    // PN7 uso de una variable (asignacion, factor y read): debe estar declarada
     void enterAssign(BabyDuckParser::AssignContext* ctx) override { usarVariable(ctx->ID()); }
     void enterFactor(BabyDuckParser::FactorContext* ctx) override { usarVariable(ctx->ID()); }
     void enterRead(BabyDuckParser::ReadContext* ctx) override { usarVariable(ctx->ID()); }
 
-    // PN8 llamada ID (args) a la funcion debe existir y recibir tantos argumentos como parametros tiene
+    // PN8 llamada ID (args): la funcion debe existir y recibir tantos argumentos como parametros tiene
     void enterLlamada(BabyDuckParser::LlamadaContext* ctx) override {
         auto* id = ctx->ID();
         if (omitirFuncion || !id) return;
@@ -139,7 +139,7 @@ protected:
         return static_cast<int>(n->getSymbol()->getCharPositionInLine()) + 1;
     }
 
-    // Ejecuta una accion sobre las tablas, si lanza ErrorSemantico lo reporta
+    // Ejecuta una accion sobre las tablas; si lanza ErrorSemantico lo reporta y regresa false
     template <typename F>
     bool intentar(Nodo* donde, F accion) {
         try {
@@ -153,7 +153,7 @@ protected:
         }
     }
 
-    // arglist : expresion arglistTail | ε ;  arglistTail : , expresion arglistTail | ε
+    // Cuenta los argumentos de una llamada: arglist : expresion arglistTail | vacio ;  arglistTail : , expresion arglistTail | vacio
     static std::size_t numArgumentos(BabyDuckParser::ArglistContext* args) {
         if (!args || !args->expresion()) return 0;
         std::size_t n = 1;
@@ -163,7 +163,7 @@ protected:
 
 private:
     void agregarParametro(Nodo* id, BabyDuckParser::TypeContext* tipo) {
-        if (omitirFuncion || !id || !tipo) return; // params vacio
+        if (omitirFuncion || !id || !tipo) return; // params vacio (funcion sin parametros)
         intentar(id, [&] { directorio.agregarParametro(id->getText(), tipoDe(tipo), linea(id)); });
     }
 
@@ -176,7 +176,7 @@ private:
         return t->FLOAT() ? Tipo::FLOAT : Tipo::INT;
     }
 
-    // idlist : ID idlistElem ; idlistElem : , ID idlistElem | ε
+    // IDs de una declaracion var: idlist : ID idlistElem ;  idlistElem : , ID idlistElem | vacio
     static std::vector<Nodo*> idsDe(BabyDuckParser::IdlistContext* lista) {
         std::vector<Nodo*> ids;
         if (!lista) return ids;

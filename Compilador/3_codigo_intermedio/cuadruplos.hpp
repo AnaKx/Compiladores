@@ -42,9 +42,9 @@ T sacar(Stack<T>& pila) {
 }
 
 // Cuadruplo: (operador, operando izquierdo, operando derecho, resultado)
-// Los campos que no se usan quedan vacíos (se imprimen como "_")
+// Los campos que no se usan quedan vacios (se imprimen como "_").
 // Se guardan como texto para que ERA/GOSUB puedan llevar el nombre de la funcion;
-// los demes campos son direcciones o numeros de cuadruplo
+// los demas campos son direcciones o numeros de cuadruplo
 struct Cuadruplo {
     std::string op;
     std::string izq;

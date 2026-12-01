@@ -28,7 +28,7 @@
 #include "cubo_semantico.hpp"
 #include "hash.hpp"
 
-// Error de memoria si se acabo el espacio de un segmento
+// Se lanza cuando se acaba el espacio de un segmento
 class ErrorMemoria : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;
@@ -51,7 +51,7 @@ constexpr int CTE_FLOAT = 9000;
 constexpr int CTE_STRING = 10000;
 constexpr int FIN = 11000;
 
-constexpr int SIN_DIRECCION = -1; // operando con error de tipo (no se imprime hay errores)
+constexpr int SIN_DIRECCION = -1; // operando con error de tipo (nunca se imprime: el programa se rechaza)
 
 // Segmento y tipo de una direccion
 inline Segmento segmentoDe(int dir) {
@@ -61,7 +61,7 @@ inline Segmento segmentoDe(int dir) {
     return Segmento::CONSTANTE;
 }
 
-// Tipo de la direccion; string regresan error porque no son tipo en el lenguaje
+// Tipo de una direccion; un letrero regresa ERROR porque string no es un tipo del lenguaje
 inline Tipo tipoDe(int dir) {
     switch ((dir / TAM) * TAM) {
         case GLOBAL_INT: case LOCAL_INT: case TEMP_INT: case CTE_INT: return Tipo::INT;
@@ -70,7 +70,7 @@ inline Tipo tipoDe(int dir) {
         default: return Tipo::ERROR;
     }
 }
-}
+}  // namespace memoria
 
 // Un rango [base, base + TAM) de un segmento y tipo; reparte direcciones en orden
 class Contador {
@@ -94,7 +94,7 @@ private:
     int usadas = 0;
 };
 
-// Cuantas direcciones de cada tipo usa un ambito para que ERA reserve su tamano
+// Cuantas direcciones de cada tipo usa un ambito (lo que reservara ERA)
 struct Recursos {
     int ints = 0;
     int floats = 0;
@@ -118,7 +118,7 @@ public:
     int local(Tipo t) { return elegir(t, localInt, localFloat, nullptr).asignar(); }
     int temporal(Tipo t) { return elegir(t, tempInt, tempFloat, &tempBool).asignar(); }
 
-    // Al empezar una funcion/main locales y temporales vuelven al inicio de su segmento
+    // Al empezar una funcion o main, locales y temporales vuelven al inicio de su segmento
     void nuevoAmbito() {
         localInt.reiniciar();
         localFloat.reiniciar();
@@ -134,7 +134,7 @@ public:
     }
     int letrero(const std::string& texto) { return buscarOAgregar(ctesString, cteString, texto); }
 
-    // Tabla de constantes en orden de direccion: (dirección, valor)
+    // Tabla de constantes en orden de direccion: (direccion, valor)
     std::vector<std::pair<int, std::string>> constantes() const {
         std::vector<std::pair<int, std::string>> res;
         for (const auto* tabla : {&ctesInt, &ctesFloat, &ctesString}) {

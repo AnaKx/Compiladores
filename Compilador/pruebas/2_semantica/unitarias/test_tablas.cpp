@@ -7,7 +7,7 @@
 // Qué hace:
 //   Prueba hash.hpp y tablas.hpp directamente, sin ANTLR: llama a mano a las
 //   acciones del directorio como lo haría la semántica (simula
-//   pruebas/validos/completo.txt) y revisa con assert direcciones, ámbitos y
+//   pruebas/2_semantica/validos/completo.txt) y revisa con assert direcciones, ámbitos y
 //   errores esperados.
 //
 // Papel en el proceso:
@@ -21,7 +21,7 @@
 
 #include "tablas.hpp"
 
-// Regresa true si la acción lanza ErrorSemantico.
+// Regresa true si la accion lanza ErrorSemantico
 template <typename F>
 bool lanzaError(F accion) {
     try {
@@ -61,7 +61,7 @@ int main() {
     dir.agregarParametro("b", Tipo::INT, 5);
     dir.agregarLocal("s", Tipo::INT, 6);
 
-    // Dentro de la función se ven locales y globales
+    // Dentro de la funcion se ven locales y globales
     assert(dir.buscarVariable("s")->tipo == Tipo::INT);
     assert(dir.buscarVariable("prom")->tipo == Tipo::FLOAT);
     dir.terminarFuncion();
@@ -84,7 +84,7 @@ int main() {
     assert(dir.buscarFuncion("noExiste") == nullptr);
 
     // Una local puede tener el mismo nombre que una global (la oculta)
-    // Cada función empieza sus locales desde el inicio del segmento; con tipo, su
+    // Cada funcion empieza sus locales desde el inicio del segmento; con tipo, su
     // valor de regreso es una global
     dir.agregarFuncion("otra", 12);
     dir.fijarRetorno(Tipo::INT, 12);
@@ -96,7 +96,7 @@ int main() {
     assert(dir.buscarFuncion("otra")->temporales.total() == 2);
     dir.terminarFuncion();
     assert(dir.buscarVariable("i")->tipo == Tipo::INT);
-    // main: sus temporales también empiezan desde el inicio
+    // main: sus temporales tambien empiezan desde el inicio
     assert(dir.temporal(Tipo::INT, 15) == 5000 && dir.recursosMain().ints == 1);
     assert(dir.constante("10", Tipo::INT, 15) == 8000 && dir.constante("10", Tipo::INT, 16) == 8000);
     assert(dir.recursosGlobal().ints == 3 && dir.recursosGlobal().floats == 1);
@@ -104,11 +104,11 @@ int main() {
     std::cout << "Errores detectados:\n";
     assert(lanzaError([&] { dir.agregarGlobal("n", Tipo::FLOAT, 20); }));        // global duplicada
     assert(lanzaError([&] { dir.agregarGlobal("demo", Tipo::INT, 21); }));       // = programa
-    assert(lanzaError([&] { dir.agregarGlobal("otra", Tipo::INT, 22); }));       // = función
-    assert(lanzaError([&] { dir.agregarFuncion("imprimeSuma", 23); }));          // función duplicada
+    assert(lanzaError([&] { dir.agregarGlobal("otra", Tipo::INT, 22); }));       // = funcion
+    assert(lanzaError([&] { dir.agregarFuncion("imprimeSuma", 23); }));          // funcion duplicada
     assert(lanzaError([&] { dir.agregarFuncion("prom", 24); }));                 // = global
     assert(lanzaError([&] { dir.agregarFuncion("demo", 25); }));                 // = programa
-    assert(lanzaError([&] { dir.agregarLocal("x", Tipo::INT, 26); }));           // sin función abierta
+    assert(lanzaError([&] { dir.agregarLocal("x", Tipo::INT, 26); }));           // sin funcion abierta
     assert(lanzaError([&] { dir.variable("zzz", 27); }));                        // no declarada
 
     dir.agregarFuncion("f", 30);

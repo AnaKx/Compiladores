@@ -121,7 +121,7 @@ public:
     const Marco& actual() { return pila.top(); }
     std::size_t profundidad() const { return pila.size(); }
 
-    // lectura y escritura por direccion virtual (en el marco actual)
+    // Lectura y escritura por direccion virtual (en el marco actual)
 
     int leerInt(int dir) { return valor(casillaInt(dir, pila.top()), dir); }
     bool leerBool(int dir) { return valor(casillaBool(dir, pila.top()), dir); }
@@ -182,6 +182,7 @@ private:
         }
     }
 
+    // Casilla de una constante; el arreglo crece hasta alcanzarla
     template <typename T>
     static std::optional<T>& agrandar(std::vector<std::optional<T>>& v, int dir) {
         std::size_t i = static_cast<std::size_t>(dir % memoria::TAM);
@@ -189,6 +190,7 @@ private:
         return v[i];
     }
 
+    // Lee en el marco actual y escribe en marcoDestino (PARAM escribe en el pendiente)
     void copiar(int origen, int destino, Marco& marcoDestino) {
         switch (memoria::tipoDe(destino)) {
             case Tipo::INT: {
@@ -210,7 +212,7 @@ private:
         }
     }
 
-    // bloque al que pertenece la direccion
+    // Bloque al que pertenece la direccion
     Bloque& bloqueDe(int dir, Marco& m) {
         if (dir < memoria::GLOBAL_INT || dir >= memoria::FIN) {
             throw ErrorEjecucion("dirección inválida: " + std::to_string(dir));
@@ -223,6 +225,7 @@ private:
         }
     }
 
+    // Casilla de la direccion en el arreglo de su tipo; error si esta fuera de lo reservado
     template <typename T>
     std::optional<T>& casilla(std::vector<std::optional<T>>& arreglo, int dir, Tipo esperado) {
         std::size_t i = static_cast<std::size_t>(dir % memoria::TAM);
@@ -239,6 +242,7 @@ private:
     }
     std::optional<bool>& casillaBool(int dir, Marco& m) { return casilla(bloqueDe(dir, m).bools, dir, Tipo::BOOL); }
 
+    // Valor de una casilla; error si nunca se le asigno uno
     template <typename T>
     T valor(const std::optional<T>& c, int dir) {
         if (!c) throw ErrorEjecucion("se usó " + describir(dir) + " sin haberle asignado un valor");

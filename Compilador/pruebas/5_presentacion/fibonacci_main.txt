@@ -1,0 +1,17 @@
+program serieFibonacci;
+var limite, posicion, previo, valor : int;
+
+main {
+    print("Serie de Fibonacci en main. Escribe el limite:");
+    read(limite);
+    previo = 1;
+    valor = 0;
+    posicion = 0;
+    while (posicion < limite + 1) do {
+        print("termino", posicion, "de la serie:", valor);
+        valor = valor + previo;
+        previo = valor - previo;
+        posicion = posicion + 1;
+    };
+}
+end

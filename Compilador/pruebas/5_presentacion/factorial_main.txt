@@ -1,0 +1,19 @@
+program tablaFactoriales;
+var limite, actual, producto, factor : int;
+
+main {
+    print("Factoriales calculados en main. Escribe el limite:");
+    read(limite);
+    actual = 0;
+    while (actual < limite + 1) do {
+        producto = 1;
+        factor = actual;
+        while (factor > 1) do {
+            producto = producto * factor;
+            factor = factor - 1;
+        };
+        print("factorial de", actual, "es", producto);
+        actual = actual + 1;
+    };
+}
+end

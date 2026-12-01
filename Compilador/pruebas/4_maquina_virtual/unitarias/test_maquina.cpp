@@ -23,6 +23,7 @@
 #include "maquina_virtual.hpp"
 #include "memoria_ejecucion.hpp"
 
+// Regresa true si la accion lanza ErrorEjecucion
 template <typename F>
 bool lanzaErrorEjecucion(F accion) {
     try {
@@ -35,7 +36,7 @@ bool lanzaErrorEjecucion(F accion) {
 }
 
 // Objeto con: global int 1000, global float 2000, constantes 8000 = 2, 9000 = 0.5,
-// letrero 10000 = "hola", y una función doble(n : int) con 1 local int y 1 temporal int
+// letrero 10000 = "hola", y una funcion doble(n : int) con 1 local int y 1 temporal int
 ProgramaObjeto objetoBase() {
     ProgramaObjeto obj;
     obj.globales = Recursos{2, 1, 0}; // x (1000), regreso de doble (1001), y (2000)
@@ -56,7 +57,7 @@ void pruebaDirecciones() {
     assert(mem.leerInt(8000) == 2);
     assert(mem.leerNumero(9000) == 0.5);
     assert(mem.leerLetrero(10000) == "hola");
-    assert(mem.leerNumero(8000) == 2.0); // int leído como número
+    assert(mem.leerNumero(8000) == 2.0); // int leido como numero
 
     // global y temporal de main
     mem.escribirInt(1000, 7);
@@ -100,7 +101,7 @@ void pruebaMarcos() {
     assert(mem.leerInt(3000) == 2);
     mem.escribirInt(3000, 5);
     assert(mem.liberarMarco() == 50);
-    assert(mem.leerInt(3000) == 2); // el n del marco anterior no cambió
+    assert(mem.leerInt(3000) == 2); // el n del marco anterior no cambio
     assert(mem.leerInt(5000) == 1);
 
     assert(mem.liberarMarco() == 99);
@@ -136,7 +137,7 @@ void pruebaPrograma() {
     std::cout << "  salida -> " << salida.str();
     assert(salida.str() == "hola 42 21.0\n");
 
-    // sin entrada: error de ejecución en el read
+    // sin entrada: error de ejecucion en el read
     std::istringstream vacia("");
     std::ostringstream otra;
     assert(lanzaErrorEjecucion([&] { MaquinaVirtual(obj, vacia, otra).ejecutar(); }));

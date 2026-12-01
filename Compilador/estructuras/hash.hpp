@@ -15,10 +15,10 @@
 // ============================================================================
 
 #pragma once
-#include <cstddef>// std::size_t
+#include <cstddef> // std::size_t
 #include <functional> // std::hash
 #include <utility> // std::pair
-#include <vector>// std::vector
+#include <vector> // std::vector
 
 template <typename K, typename V>
 class Hash {
@@ -31,7 +31,7 @@ public:
         Bucket& bucket = buckets_[index_for(key)];
         for (std::size_t i = 0; i < bucket.size(); ++i) {
             if (bucket[i].first == key) {
-                bucket[i].second = value; // update si key existe
+                bucket[i].second = value; // la clave ya existe: se actualiza su valor
                 return;
             }
         }
@@ -69,7 +69,7 @@ public:
         Bucket& bucket = buckets_[index_for(key)];
         for (std::size_t i = 0; i < bucket.size(); ++i) {
             if (bucket[i].first == key) {
-                bucket[i] = bucket.back(); // mueve el último par al disponible
+                bucket[i] = bucket.back(); // el ultimo par ocupa el lugar del borrado
                 bucket.pop_back();
                 --size_;
                 return true;
@@ -78,8 +78,8 @@ public:
         return false;
     }
 
-    // helpers
-    
+    // Consultas
+
     std::size_t size() const { return size_; }
     
     bool empty() const { return size_ == 0; }
@@ -89,6 +89,7 @@ private:
         return std::hash<K>{}(key) % buckets_.size();
     }
 
+    // Duplica las cubetas y redistribuye los pares (cuando hay mas pares que cubetas)
     void grow() {
         std::vector<Bucket> old = buckets_;
         buckets_ = std::vector<Bucket>(old.size() * 2);
